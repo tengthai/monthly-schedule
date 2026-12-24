@@ -1,0 +1,1254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Schedule · January – February 2027</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #090203;
+    background-image:
+        radial-gradient(ellipse 75% 55% at 15% 0%, rgba(165,22,22,.34), transparent 65%),
+        radial-gradient(ellipse 65% 50% at 90% 100%, rgba(120,14,14,.25), transparent 65%);
+    color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+}
+
+.dashboard-shell {
+    background:
+        radial-gradient(ellipse 80% 60% at 20% 0%, rgba(145,18,18,.22), transparent 60%),
+        linear-gradient(160deg, rgba(22,6,8,.92), rgba(11,4,5,.96));
+    border: 1px solid rgba(239,68,68,.35);
+    box-shadow: 0 25px 60px -15px rgba(0,0,0,.85);
+}
+
+.schedule-card {
+    background: linear-gradient(180deg, rgba(38,14,16,.78), rgba(18,7,8,.92));
+    border: 1px solid rgba(255,255,255,.06);
+    border-top-width: 3px;
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 145px;
+    backdrop-filter: blur(8px);
+    transition: .22s ease;
+    cursor: pointer;
+}
+
+.schedule-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,255,255,.2);
+    box-shadow: 0 14px 28px -10px rgba(0,0,0,.75);
+}
+
+.cat-work { border-top-color: #ef4444; }
+.cat-meeting { border-top-color: #f97316; }
+.cat-company { border-top-color: #eab308; }
+.cat-personal { border-top-color: #f8fafc; }
+
+.cat-work:hover { box-shadow: 0 12px 28px -10px rgba(239,68,68,.32); }
+.cat-meeting:hover { box-shadow: 0 12px 28px -10px rgba(249,115,22,.32); }
+.cat-company:hover { box-shadow: 0 12px 28px -10px rgba(234,179,8,.28); }
+.cat-personal:hover { box-shadow: 0 12px 28px -10px rgba(248,250,252,.22); }
+
+.card-dimmed {
+    opacity: .22;
+    filter: grayscale(40%);
+    transform: scale(.985);
+}
+
+.card-completed {
+    opacity: .55;
+}
+
+.legend-box {
+    background: rgba(22,7,9,.55);
+    border: 1px dashed rgba(255,255,255,.18);
+}
+
+.filter-btn.active {
+    background: rgba(255,255,255,.09);
+    border-color: rgba(255,255,255,.3);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.15);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0,0,0,.75);
+    backdrop-filter: blur(5px);
+}
+
+.modal.show {
+    display: flex;
+    animation: fadeIn .2s ease;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #160709;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 18px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.8);
+    animation: scaleIn .22s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.form-control {
+    width: 100%;
+    background: rgba(0,0,0,.5);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: white;
+    outline: none;
+    margin-top: 5px;
+}
+
+.form-control:focus {
+    border-color: #ef4444;
+}
+
+.form-control option {
+    background: #160709;
+    color: white;
+}
+
+.form-control::placeholder {
+    color: #737373;
+}
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 100;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: #1f0a0d;
+    border: 1px solid rgba(239,68,68,.5);
+    color: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    animation: scaleIn .2s ease;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b0304;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(239,68,68,.35);
+    border-radius: 9999px;
+}
+
+@media(max-width:640px) {
+    .schedule-card {
+        min-height: 125px;
+    }
+}
+</style>
+</head>
+
+<body class="p-3 sm:p-6 md:p-8 flex items-start justify-center">
+
+<main class="dashboard-shell w-full max-w-[1400px] rounded-2xl p-5 sm:p-7 md:p-9 relative">
+
+<!-- HEADER -->
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6">
+
+    <div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight uppercase">
+            Monthly Schedule
+        </h1>
+
+        <p class="text-sm sm:text-base text-neutral-300 mt-2">
+            Work plans and activities · January – February 2027
+        </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+
+        <span id="totalCountBadge"
+        class="px-4 py-2 rounded-full text-sm border border-red-500/40 bg-red-950/40 whitespace-nowrap">
+            10 Activities
+        </span>
+
+        <button id="openAddModalBtn"
+        class="px-4 py-2 rounded-full text-sm font-semibold bg-red-600 hover:bg-red-500 transition-all">
+            + Add Activity
+        </button>
+
+    </div>
+</header>
+
+<!-- FILTER BANNER -->
+<div id="filterBanner"
+class="hidden mb-4 flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm">
+
+    <span>
+        Filtering by:
+        <strong id="filterBannerLabel">Work</strong>
+    </span>
+
+    <button id="clearFilterBtn"
+    class="text-red-400 underline font-semibold">
+        Show All
+    </button>
+
+</div>
+
+<!-- JANUARY -->
+<section class="mb-9">
+
+    <div class="flex items-center gap-4 mb-4">
+
+        <h2 class="text-sm sm:text-base font-bold tracking-wider uppercase whitespace-nowrap">
+            January 2027
+        </h2>
+
+        <div class="h-px flex-1 bg-white/15"></div>
+
+        <span id="janCountLabel"
+        class="text-xs text-neutral-300 whitespace-nowrap">
+            9 Activities
+        </span>
+
+    </div>
+
+    <div id="januaryGrid"
+    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+    </div>
+
+</section>
+
+<!-- FEBRUARY -->
+<section>
+
+    <div class="flex items-center gap-4 mb-4">
+
+        <h2 class="text-sm sm:text-base font-bold tracking-wider uppercase whitespace-nowrap">
+            February 2027
+        </h2>
+
+        <div class="h-px flex-1 bg-white/15"></div>
+
+        <span id="febCountLabel"
+        class="text-xs text-neutral-300 whitespace-nowrap">
+            1 Activity
+        </span>
+
+    </div>
+
+    <div id="februaryGrid"
+    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 items-stretch">
+
+        <!-- LEGEND -->
+        <div id="legendBox"
+        class="legend-box rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-around gap-3 sm:gap-4 col-span-1 sm:col-span-2 md:col-span-3 lg:col-span-4 min-h-[112px]">
+
+            <button type="button" data-filter="work"
+            class="filter-btn inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg border border-transparent hover:bg-white/5">
+                <span class="w-3.5 h-3.5 rounded-[4px] bg-[#ef4444]"></span>
+                <span class="text-sm font-medium">Work</span>
+            </button>
+
+            <button type="button" data-filter="meeting"
+            class="filter-btn inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg border border-transparent hover:bg-white/5">
+                <span class="w-3.5 h-3.5 rounded-[4px] bg-[#f97316]"></span>
+                <span class="text-sm font-medium">Meeting / Review</span>
+            </button>
+
+            <button type="button" data-filter="company"
+            class="filter-btn inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg border border-transparent hover:bg-white/5">
+                <span class="w-3.5 h-3.5 rounded-[4px] bg-[#eab308]"></span>
+                <span class="text-sm font-medium">Company</span>
+            </button>
+
+            <button type="button" data-filter="personal"
+            class="filter-btn inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg border border-transparent hover:bg-white/5">
+                <span class="w-3.5 h-3.5 rounded-[4px] bg-[#f8fafc]"></span>
+                <span class="text-sm font-medium">Personal</span>
+            </button>
+
+            <button type="button" data-filter="all"
+            id="legendResetBtn"
+            class="filter-btn hidden px-3 py-1.5 rounded-lg border border-white/15 text-xs">
+                All
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="mt-7 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-neutral-500">
+
+    <span>
+        Click any card to view details, mark complete, edit, or delete.
+    </span>
+
+    <button id="resetDataBtn"
+    class="hover:text-neutral-300 underline underline-offset-2">
+        Reset default schedule
+    </button>
+
+</footer>
+
+</main>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal" class="modal">
+
+    <div class="modal-content">
+
+        <div id="detailModalAccent" class="h-1.5 w-full bg-red-500"></div>
+
+        <div class="p-6">
+
+            <div class="flex items-start justify-between">
+
+                <div>
+                    <span id="detailDate"
+                    class="text-lg font-extrabold text-red-400"></span>
+
+                    <span id="detailMonth"
+                    class="text-xs text-neutral-300 ml-1 uppercase"></span>
+                </div>
+
+                <button type="button" data-close="detailModal"
+                class="text-neutral-400 hover:text-white text-xl">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="flex flex-wrap gap-2 mt-3">
+
+                <span id="detailCategoryBadge"
+                class="px-3 py-1 rounded-full text-xs bg-white/10"></span>
+
+                <span id="detailDeadlineBadge"
+                class="hidden px-3 py-1 rounded bg-white text-black text-xs font-bold">
+                    DEADLINE
+                </span>
+
+                <span id="detailCompletedBadge"
+                class="hidden text-xs text-emerald-300">
+                    ✓ Completed
+                </span>
+
+            </div>
+
+            <h3 id="detailTitle"
+            class="text-xl font-bold mt-4"></h3>
+
+            <p id="detailDescription"
+            class="text-sm text-neutral-300 mt-2 leading-relaxed"></p>
+
+            <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap justify-between gap-2">
+
+                <button id="toggleCompleteBtn"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30">
+                    <span id="toggleCompleteText">Mark Completed</span>
+                </button>
+
+                <div class="flex gap-2">
+
+                    <button id="editActivityBtn"
+                    class="px-4 py-2 rounded-xl text-xs bg-white/10 hover:bg-white/20">
+                        Edit
+                    </button>
+
+                    <button id="deleteActivityBtn"
+                    class="px-4 py-2 rounded-xl text-xs bg-red-600/20 text-red-300 border border-red-500/30">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div id="formModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="h-1.5 w-full bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500"></div>
+
+        <form id="activityForm" class="p-6 space-y-4">
+
+            <div class="flex justify-between items-center">
+
+                <h3 id="formModalTitle" class="text-lg font-bold">
+                    Add New Activity
+                </h3>
+
+                <button type="button" data-close="formModal"
+                class="text-neutral-400 hover:text-white text-xl">
+                    ✕
+                </button>
+
+            </div>
+
+            <input type="hidden" id="formActivityId">
+
+            <div class="grid grid-cols-2 gap-3">
+
+                <div>
+                    <label class="text-xs font-semibold text-neutral-300">Month</label>
+
+                    <select id="formMonth" class="form-control" required>
+                        <option value="JAN">January 2027</option>
+                        <option value="FEB">February 2027</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold text-neutral-300">Date / Range</label>
+
+                    <input id="formDate" type="text"
+                    class="form-control" placeholder="e.g. 12–14" required>
+                </div>
+
+            </div>
+
+            <div>
+                <label class="text-xs font-semibold text-neutral-300">Category</label>
+
+                <select id="formCategory" class="form-control" required>
+                    <option value="work">Work (Red)</option>
+                    <option value="meeting">Meeting / Review (Orange)</option>
+                    <option value="company">Company (Yellow)</option>
+                    <option value="personal">Personal (White)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs font-semibold text-neutral-300">Title</label>
+
+                <input id="formTitle" type="text"
+                class="form-control" placeholder="Activity title" required>
+            </div>
+
+            <div>
+                <label class="text-xs font-semibold text-neutral-300">Description</label>
+
+                <textarea id="formDescription" rows="3"
+                class="form-control resize-none"
+                placeholder="Brief details about this activity"></textarea>
+            </div>
+
+            <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+
+                <input id="formDeadline" type="checkbox"
+                class="w-4 h-4 accent-red-500">
+
+                Show DEADLINE badge on card
+
+            </label>
+
+            <div class="pt-2 flex justify-end gap-3">
+
+                <button type="button" data-close="formModal"
+                class="px-4 py-2 rounded-xl text-sm bg-white/10">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                class="px-5 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-500">
+                    Save Activity
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="toast" class="hidden toast"></div>
+
+<script>
+
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+
+const STORAGE_KEY = 'monthly_schedule_2027_v1';
+
+const CATEGORY_META = {
+
+    work: {
+        label: 'Work',
+        color: '#ef4444'
+    },
+
+    meeting: {
+        label: 'Meeting / Review',
+        color: '#f97316'
+    },
+
+    company: {
+        label: 'Company',
+        color: '#eab308'
+    },
+
+    personal: {
+        label: 'Personal',
+        color: '#f8fafc'
+    }
+
+};
+
+
+// ==========================================
+// 2. DEFAULT ACTIVITIES
+// ==========================================
+
+const DEFAULT_ACTIVITIES = [
+
+    {
+        id: 'jan-1',
+        month: 'JAN',
+        date: '01',
+        category: 'work',
+        title: 'New Story & Marketing Meeting',
+        description: 'Meeting on new stories and the Marketing department',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'jan-2',
+        month: 'JAN',
+        date: '02–05',
+        category: 'work',
+        title: 'Story Wrap-up Discussion',
+        description: 'Discuss finishing the new story (Phnom Penh 1997)',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'jan-3',
+        month: 'JAN',
+        date: '07–09',
+        category: 'work',
+        title: 'Start New Story',
+        description: 'Begin making the new story (GTA Khmer)',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'jan-4',
+        month: 'JAN',
+        date: '11–14',
+        category: 'work',
+        title: 'Finish the Film',
+        description: 'Complete the film',
+        deadline: true,
+        completed: false
+    },
+
+    {
+        id: 'jan-5',
+        month: 'JAN',
+        date: '16',
+        category: 'company',
+        title: 'Dinner at Sky Bar',
+        description: 'Morgan Tower',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'jan-6',
+        month: 'JAN',
+        date: '17–19',
+        category: 'personal',
+        title: 'Kep Trip',
+        description: 'Leisure trip to Kep',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'jan-7',
+        month: 'JAN',
+        date: '20–21',
+        category: 'personal',
+        title: 'Return from Kep',
+        description: 'Travel back from Kep',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'jan-8',
+        month: 'JAN',
+        date: '22–25',
+        category: 'meeting',
+        title: 'Check Audience Target',
+        description: 'Check the Khmer audience target (10% movie watching)',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'jan-9',
+        month: 'JAN',
+        date: '27–30',
+        category: 'work',
+        title: 'Make New Story',
+        description: 'Make the new story (Khmer Forest)',
+        deadline: false,
+        completed: false
+    },
+
+    {
+        id: 'feb-1',
+        month: 'FEB',
+        date: '03–05',
+        category: 'work',
+        title: 'Start New Film',
+        description: 'Begin making a new film',
+        deadline: false,
+        completed: false
+    }
+
+];
+
+
+// ==========================================
+// 3. LOAD DATA
+// ==========================================
+
+function loadActivities() {
+
+    try {
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+            const data = JSON.parse(saved);
+
+            if (Array.isArray(data)) {
+                return data;
+            }
+        }
+
+    } catch (error) {
+        console.error('Could not load schedule:', error);
+    }
+
+    return DEFAULT_ACTIVITIES.map(item => ({...item}));
+
+}
+
+let activities = loadActivities();
+
+let currentFilter = 'all';
+let currentActivityId = null;
+
+
+// ==========================================
+// 4. SAVE DATA
+// ==========================================
+
+function saveActivities() {
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(activities)
+        );
+    } catch (error) {
+        showToast('Could not save data.');
+        console.error(error);
+    }
+
+}
+
+
+// ==========================================
+// 5. HELPER FUNCTIONS
+// ==========================================
+
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+
+}
+
+function showToast(message) {
+
+    const toast = document.getElementById('toast');
+
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.add('hidden');
+    }, 2500);
+
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add('show');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+
+// ==========================================
+// 6. CREATE ACTIVITY CARD
+// ==========================================
+
+function createCard(activity) {
+
+    const meta = CATEGORY_META[activity.category];
+
+    if (!meta) return '';
+
+    const isDimmed =
+        currentFilter !== 'all' &&
+        activity.category !== currentFilter;
+
+    const dimClass = isDimmed ? 'card-dimmed' : '';
+
+    const completedClass = activity.completed ? 'card-completed' : '';
+
+    return `
+
+        <article
+            class="schedule-card cat-${activity.category} ${dimClass} ${completedClass}"
+            data-id="${escapeHTML(activity.id)}"
+            tabindex="0"
+            role="button"
+            aria-label="View ${escapeHTML(activity.title)}">
+
+            <div class="flex items-baseline gap-2">
+
+                <span class="text-2xl font-extrabold"
+                style="color:${meta.color}">
+                    ${escapeHTML(activity.date)}
+                </span>
+
+                <span class="text-xs font-bold text-neutral-400">
+                    ${activity.month}
+                </span>
+
+            </div>
+
+            <h3 class="text-sm sm:text-base font-bold mt-2 leading-snug ${activity.completed ? 'line-through' : ''}">
+                ${escapeHTML(activity.title)}
+            </h3>
+
+            <p class="text-xs sm:text-sm text-neutral-400 mt-2 leading-relaxed">
+                ${escapeHTML(activity.description)}
+            </p>
+
+            ${activity.deadline ? `
+                <span class="inline-block bg-white text-black text-[10px] font-extrabold px-3 py-1 rounded-md mt-4">
+                    DEADLINE
+                </span>
+            ` : ''}
+
+            ${activity.completed ? `
+                <span class="inline-block text-emerald-300 text-xs mt-3">
+                    ✓ Completed
+                </span>
+            ` : ''}
+
+        </article>
+
+    `;
+
+}
+
+
+// ==========================================
+// 7. DISPLAY ACTIVITIES
+// ==========================================
+
+function displayActivities() {
+
+    const januaryGrid = document.getElementById('januaryGrid');
+    const februaryGrid = document.getElementById('februaryGrid');
+    const legendBox = document.getElementById('legendBox');
+
+    const january = activities.filter(item => item.month === 'JAN');
+    const february = activities.filter(item => item.month === 'FEB');
+
+    januaryGrid.innerHTML = january.map(createCard).join('');
+
+    februaryGrid.innerHTML =
+        february.map(createCard).join('') +
+        legendBox.outerHTML;
+
+    // Update counts
+
+    document.getElementById('totalCountBadge').textContent =
+        `${activities.length} Activities`;
+
+    document.getElementById('janCountLabel').textContent =
+        `${january.length} Activities`;
+
+    document.getElementById('febCountLabel').textContent =
+        `${february.length} ${february.length === 1 ? 'Activity' : 'Activities'}`;
+
+    updateFilterUI();
+
+}
+
+
+// ==========================================
+// 8. FILTER UI
+// ==========================================
+
+function updateFilterUI() {
+
+    const banner = document.getElementById('filterBanner');
+    const label = document.getElementById('filterBannerLabel');
+    const resetButton = document.getElementById('legendResetBtn');
+
+    if (currentFilter === 'all') {
+
+        banner.classList.add('hidden');
+        resetButton.classList.add('hidden');
+
+    } else {
+
+        banner.classList.remove('hidden');
+        resetButton.classList.remove('hidden');
+
+        label.textContent = CATEGORY_META[currentFilter].label;
+
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(button => {
+
+        button.classList.toggle(
+            'active',
+            button.dataset.filter === currentFilter
+        );
+
+    });
+
+}
+
+
+// ==========================================
+// 9. FILTER ACTIVITIES
+// ==========================================
+
+function filterActivities(category) {
+
+    currentFilter = category;
+
+    displayActivities();
+
+}
+
+document.addEventListener('click', function(event) {
+
+    const filterButton = event.target.closest('[data-filter]');
+
+    if (filterButton) {
+
+        filterActivities(filterButton.dataset.filter);
+
+    }
+
+});
+
+document.getElementById('clearFilterBtn').addEventListener('click', () => {
+    filterActivities('all');
+});
+
+
+// ==========================================
+// 10. OPEN ACTIVITY DETAILS
+// ==========================================
+
+function showDetails(id) {
+
+    const activity = activities.find(item => item.id === id);
+
+    if (!activity) return;
+
+    currentActivityId = id;
+
+    const meta = CATEGORY_META[activity.category];
+
+    document.getElementById('detailDate').textContent = activity.date;
+
+    document.getElementById('detailMonth').textContent =
+        activity.month === 'JAN' ? 'January 2027' : 'February 2027';
+
+    document.getElementById('detailTitle').textContent = activity.title;
+
+    document.getElementById('detailDescription').textContent =
+        activity.description || 'No description available.';
+
+    const categoryBadge = document.getElementById('detailCategoryBadge');
+
+    categoryBadge.textContent = meta.label;
+    categoryBadge.style.border = `1px solid ${meta.color}`;
+    categoryBadge.style.color = meta.color;
+
+    document.getElementById('detailModalAccent').style.background =
+        meta.color;
+
+    document.getElementById('detailDeadlineBadge')
+        .classList.toggle('hidden', !activity.deadline);
+
+    document.getElementById('detailCompletedBadge')
+        .classList.toggle('hidden', !activity.completed);
+
+    document.getElementById('toggleCompleteText').textContent =
+        activity.completed ? 'Mark Incomplete' : 'Mark Completed';
+
+    openModal('detailModal');
+
+}
+
+
+// ==========================================
+// 11. OPEN ADD FORM
+// ==========================================
+
+document.getElementById('openAddModalBtn').addEventListener('click', () => {
+
+    document.getElementById('activityForm').reset();
+
+    document.getElementById('formActivityId').value = '';
+
+    document.getElementById('formModalTitle').textContent =
+        'Add New Activity';
+
+    document.getElementById('formMonth').value = 'JAN';
+
+    openModal('formModal');
+
+});
+
+
+// ==========================================
+// 12. ADD AND EDIT ACTIVITY
+// ==========================================
+
+document.getElementById('activityForm').addEventListener('submit', function(event) {
+
+    event.preventDefault();
+
+    const id = document.getElementById('formActivityId').value;
+
+    const newActivity = {
+
+        id: id || 'activity-' + Date.now(),
+
+        month: document.getElementById('formMonth').value,
+
+        date: document.getElementById('formDate').value.trim(),
+
+        category: document.getElementById('formCategory').value,
+
+        title: document.getElementById('formTitle').value.trim(),
+
+        description: document.getElementById('formDescription').value.trim(),
+
+        deadline: document.getElementById('formDeadline').checked,
+
+        completed: false
+
+    };
+
+    if (!newActivity.title || !newActivity.date) {
+        showToast('Please complete required fields.');
+        return;
+    }
+
+    if (id) {
+
+        const index = activities.findIndex(item => item.id === id);
+
+        if (index !== -1) {
+
+            newActivity.completed = activities[index].completed;
+
+            activities[index] = newActivity;
+
+            showToast('Activity updated successfully!');
+
+        }
+
+    } else {
+
+        activities.push(newActivity);
+
+        showToast('Activity added successfully!');
+
+    }
+
+    saveActivities();
+
+    closeModal('formModal');
+
+    closeModal('detailModal');
+
+    currentFilter = 'all';
+
+    displayActivities();
+
+});
+
+
+// ==========================================
+// 13. EDIT ACTIVITY
+// ==========================================
+
+document.getElementById('editActivityBtn').addEventListener('click', () => {
+
+    const activity = activities.find(
+        item => item.id === currentActivityId
+    );
+
+    if (!activity) return;
+
+    document.getElementById('formActivityId').value = activity.id;
+
+    document.getElementById('formMonth').value = activity.month;
+
+    document.getElementById('formDate').value = activity.date;
+
+    document.getElementById('formCategory').value = activity.category;
+
+    document.getElementById('formTitle').value = activity.title;
+
+    document.getElementById('formDescription').value = activity.description;
+
+    document.getElementById('formDeadline').checked = activity.deadline;
+
+    document.getElementById('formModalTitle').textContent =
+        'Edit Activity';
+
+    closeModal('detailModal');
+
+    openModal('formModal');
+
+});
+
+
+// ==========================================
+// 14. DELETE ACTIVITY
+// ==========================================
+
+document.getElementById('deleteActivityBtn').addEventListener('click', () => {
+
+    const activity = activities.find(
+        item => item.id === currentActivityId
+    );
+
+    if (!activity) return;
+
+    if (!confirm(`Delete "${activity.title}"?`)) return;
+
+    activities = activities.filter(
+        item => item.id !== currentActivityId
+    );
+
+    saveActivities();
+
+    closeModal('detailModal');
+
+    displayActivities();
+
+    showToast('Activity deleted successfully!');
+
+});
+
+
+// ==========================================
+// 15. MARK COMPLETED
+// ==========================================
+
+document.getElementById('toggleCompleteBtn').addEventListener('click', () => {
+
+    const activity = activities.find(
+        item => item.id === currentActivityId
+    );
+
+    if (!activity) return;
+
+    activity.completed = !activity.completed;
+
+    saveActivities();
+
+    closeModal('detailModal');
+
+    displayActivities();
+
+    showToast(
+        activity.completed
+        ? 'Activity completed!'
+        : 'Activity marked incomplete!'
+    );
+
+});
+
+
+// ==========================================
+// 16. RESET DEFAULT SCHEDULE
+// ==========================================
+
+document.getElementById('resetDataBtn').addEventListener('click', () => {
+
+    if (!confirm('Reset all activities to the original schedule?')) return;
+
+    activities = DEFAULT_ACTIVITIES.map(item => ({...item}));
+
+    currentFilter = 'all';
+
+    saveActivities();
+
+    displayActivities();
+
+    showToast('Default schedule restored!');
+
+});
+
+
+// ==========================================
+// 17. CLOSE MODALS
+// ==========================================
+
+document.addEventListener('click', function(event) {
+
+    const closeButton = event.target.closest('[data-close]');
+
+    if (closeButton) {
+
+        closeModal(closeButton.dataset.close);
+
+    }
+
+    if (event.target.classList.contains('modal')) {
+
+        event.target.classList.remove('show');
+
+    }
+
+});
+
+document.addEventListener('keydown', function(event) {
+
+    if (event.key === 'Escape') {
+
+        document.querySelectorAll('.modal.show').forEach(modal => {
+            modal.classList.remove('show');
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// 18. CLICK ACTIVITY CARD
+// ==========================================
+
+document.addEventListener('click', function(event) {
+
+    const card = event.target.closest('.schedule-card');
+
+    if (!card) return;
+
+    const id = card.dataset.id;
+
+    if (id) showDetails(id);
+
+});
+
+document.addEventListener('keydown', function(event) {
+
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+
+    const card = event.target.closest('.schedule-card');
+
+    if (card) {
+
+        event.preventDefault();
+
+        showDetails(card.dataset.id);
+
+    }
+
+});
+
+
+// ==========================================
+// 19. START WEBSITE
+// ==========================================
+
+displayActivities();
+
+</script>
+
+</body>
+</html>
